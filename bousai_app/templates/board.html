@@ -1,25 +1,178 @@
 {% extends "base.html" %}
 
-{% block title %}指示・発信ボード - 防災アプリ{% endblock %}
+{% block title %}掲示板 - 防災アプリ{% endblock %}
 
 {% block content %}
-<h2>発信ボード</h2>
-<p>住民向けの発信を登録・確認できます。</p>
+<style>
+  .board-page {
+    color: #29343f;
+  }
 
-<!-- 発信一覧 -->
-<h3>発信一覧</h3>
-{% if instructions %}
-<table border="1" cellpadding="5">
-  <tr>
-    <th>内容</th>
-  </tr>
-  {% for inst in instructions %}
-  <tr>
-    <td>{{ inst.content }}{% if inst.shelter %}（避難先: {{ inst.shelter }}）{% endif %}</td>
-  </tr>
-  {% endfor %}
-</table>
-{% else %}
-<p>登録されている指示はありません。</p>
-{% endif %}
+  .board-title {
+    margin: 0 0 8px;
+    color: #ec5b1a;
+    font-size: 1.7rem;
+    font-weight: 800;
+  }
+
+  .board-lead {
+    margin: 0 0 24px;
+    color: #68737e;
+  }
+
+  .board-panel {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #ffd6c2;
+    border-radius: 10px;
+    box-shadow: 0 5px 16px rgba(227, 104, 46, 0.08);
+  }
+
+  .board-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 2px solid #f5eee9;
+  }
+
+  .board-panel-header h3 {
+    margin: 0;
+    color: #ec5b1a;
+    font-size: 1.1rem;
+  }
+
+  .board-count {
+    padding: 4px 11px;
+    color: #ec5b1a;
+    background: #fff1e9;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .notice-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notice-item {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 15px;
+    align-items: start;
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf0f2;
+  }
+
+  .notice-item:last-child {
+    border-bottom: 0;
+  }
+
+  .notice-number {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    color: #fff;
+    background: #f26522;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .notice-content {
+    min-width: 0;
+  }
+
+  .notice-text {
+    margin: 0 0 8px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .notice-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    color: #78838c;
+    font-size: 0.82rem;
+  }
+
+  .notice-status {
+    align-self: start;
+    padding: 5px 10px;
+    color: #16864a;
+    background: #edfaf2;
+    border: 1px solid #b9e6ca;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .empty-notice {
+    margin: 0;
+    padding: 34px 22px;
+    color: #78838c;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .board-title {
+      font-size: 1.4rem;
+    }
+
+    .board-panel-header,
+    .notice-item {
+      padding-right: 16px;
+      padding-left: 16px;
+    }
+
+    .notice-item {
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 11px;
+    }
+
+    .notice-status {
+      grid-column: 2;
+      justify-self: start;
+    }
+  }
+</style>
+
+<section class="board-page" aria-labelledby="board-title">
+  <h2 class="board-title" id="board-title">掲示板</h2>
+  <p class="board-lead">住民向けのお知らせや避難情報を確認できます。</p>
+
+  <section class="board-panel" aria-labelledby="notice-heading">
+    <div class="board-panel-header">
+      <h3 id="notice-heading">お知らせ一覧</h3>
+      <span class="board-count">{{ instructions|length }}件</span>
+    </div>
+
+    {% if instructions %}
+    <ol class="notice-list">
+      {% for inst in instructions %}
+      <li class="notice-item">
+        <span class="notice-number" aria-hidden="true">{{ loop.index }}</span>
+        <div class="notice-content">
+          <p class="notice-text">{{ inst.content }}</p>
+          <div class="notice-meta">
+            {% if inst.shelter %}<span>避難先: {{ inst.shelter }}</span>{% endif %}
+            {% if inst.updated_at %}<span>更新: {{ inst.updated_at }}</span>{% endif %}
+          </div>
+        </div>
+        <span class="notice-status">{{ inst.status or '掲載中' }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty-notice">現在、掲載されているお知らせはありません。</p>
+    {% endif %}
+  </section>
+</section>
 {% endblock %}

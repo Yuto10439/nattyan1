@@ -320,7 +320,7 @@ def shelter_register():
 # 避難所検索ページ
 @app.route('/shelter_search')
 def shelter_search():
-    return render_template('shelter_search.html')
+    return render_template('shelter_search.html', shelters=shelters)
 
 # 全施設一覧ページ
 @app.route('/all_shelters')

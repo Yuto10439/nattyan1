@@ -1,8 +1,245 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>避難所検索</h2>
-<p>登録されている避難所を確認できます。</p>
+<style>
+	.shelter-page {
+		color: #28323b;
+	}
 
-<p><a href="/all_shelters">全施設一覧</a></p>
+	.shelter-map-frame,
+	.shelter-table-frame {
+		overflow: hidden;
+		margin-bottom: 18px;
+		padding: 10px;
+		background: #fff;
+		border: 1px solid #ffd6c2;
+		border-radius: 10px;
+		box-shadow: 0 4px 14px rgba(227, 104, 46, 0.07);
+	}
+
+	#shelterSearchMap {
+		height: 280px;
+		overflow: hidden;
+		border-radius: 6px;
+	}
+
+	.shelter-marker {
+		display: grid;
+		width: 31px;
+		height: 31px;
+		place-items: center;
+		color: #1f2830;
+		background: #fff;
+		border: 3px solid #f15a24;
+		border-radius: 50% 50% 50% 0;
+		box-shadow: 0 2px 5px rgba(76, 49, 32, 0.25);
+		font-size: 0.9rem;
+		font-weight: 800;
+		transform: rotate(-45deg);
+	}
+
+	.shelter-marker span {
+		transform: rotate(45deg);
+	}
+
+	.shelter-table {
+		width: 100%;
+		min-width: 760px;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	.table-scroll {
+		overflow-x: auto;
+	}
+
+	.shelter-table th,
+	.shelter-table td {
+		height: 55px;
+		padding: 8px 9px;
+		border-bottom: 1px solid #edf0f2;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.shelter-table th {
+		height: 46px;
+		color: #303941;
+		background: #fff;
+		font-weight: 700;
+	}
+
+	.shelter-table th:first-child,
+	.shelter-table td:first-child {
+		width: 38px;
+	}
+
+	.shelter-table th:nth-child(2),
+	.shelter-table td:nth-child(2) {
+		min-width: 190px;
+		text-align: left;
+	}
+
+	.shelter-table th:nth-child(8) {
+		background: #fff0a9;
+	}
+
+	.row-number {
+		display: inline-grid;
+		width: 23px;
+		height: 23px;
+		place-items: center;
+		color: #fff;
+		background: #f26522;
+		border-radius: 50%;
+		font-size: 0.78rem;
+		font-weight: 800;
+	}
+
+	.shelter-name {
+		font-size: 0.98rem;
+		font-weight: 700;
+	}
+
+	.attribute {
+		display: inline-grid;
+		width: 36px;
+		height: 36px;
+		place-items: center;
+		color: #20272c;
+		border: 1px solid #cfd4d8;
+		border-radius: 5px;
+		font-size: 1.05rem;
+	}
+
+	.attribute.is-available {
+		color: #1c252b;
+	}
+
+	.attribute.is-empty {
+		color: #a1a8ad;
+		border-color: transparent;
+	}
+
+	.vacancy {
+		display: inline-block;
+		min-width: 74px;
+		padding: 9px 12px;
+		background: #fff5bd;
+		font-size: 1.05rem;
+		font-weight: 800;
+	}
+
+	.capacity {
+		display: inline-block;
+		min-width: 74px;
+		padding: 9px 12px;
+		background: #f0f1f2;
+		font-size: 1.05rem;
+	}
+
+	.detail-link {
+		display: inline-block;
+		padding: 7px 10px;
+		color: #26313a;
+		background: #fff;
+		border: 1px solid #62c59a;
+		border-radius: 4px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		line-height: 1.3;
+		text-decoration: none;
+	}
+
+	.empty-shelter {
+		padding: 30px;
+		color: #78838c;
+		text-align: center;
+	}
+
+	@media (max-width: 600px) {
+		#shelterSearchMap {
+			height: 240px;
+		}
+
+		.shelter-map-frame,
+		.shelter-table-frame {
+			padding: 6px;
+		}
+	}
+</style>
+
+<section class="shelter-page" aria-label="避難所検索">
+	<div class="shelter-map-frame">
+		<div id="shelterSearchMap" aria-label="青森市の避難所マップ"></div>
+	</div>
+
+	<div class="shelter-table-frame">
+		{% if shelters %}
+		<div class="table-scroll">
+			<table class="shelter-table">
+				<thead>
+					<tr>
+						<th></th>
+						<th>避難所名</th>
+						<th>妊婦</th>
+						<th>ペット</th>
+						<th>子供</th>
+						<th>バリア</th>
+						<th>空き人数</th>
+						<th>収容人数</th>
+						<th>詳細情報</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for shelter in shelters %}
+					<tr>
+						<td><span class="row-number">{{ loop.index }}</span></td>
+						<td class="shelter-name">{{ shelter.name }}</td>
+						<td><span class="attribute {% if shelter.pregnant %}is-available{% else %}is-empty{% endif %}">{{ '●' if shelter.pregnant else '-' }}</span></td>
+						<td><span class="attribute {% if shelter.pet %}is-available{% else %}is-empty{% endif %}">{{ '●' if shelter.pet else '-' }}</span></td>
+						<td><span class="attribute {% if shelter.children %}is-available{% else %}is-empty{% endif %}">{{ '●' if shelter.children else '-' }}</span></td>
+						<td><span class="attribute {% if shelter.accessible %}is-available{% else %}is-empty{% endif %}">{{ '●' if shelter.accessible else '-' }}</span></td>
+						<td><span class="vacancy">{{ shelter.available if shelter.available is defined else '-' }}</span></td>
+						<td><span class="capacity">{{ shelter.capacity if shelter.capacity is defined else '-' }}</span></td>
+						<td><a class="detail-link" href="/all_shelters">詳細を<br>確認する</a></td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% else %}
+		<p class="empty-shelter">登録されている避難所はありません。</p>
+		{% endif %}
+	</div>
+</section>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+		const map = L.map('shelterSearchMap').setView([40.8222, 140.7474], 12);
+		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+				attribution: '© OpenStreetMap contributors'
+		}).addTo(map);
+
+		const shelters = {{ shelters | tojson }};
+		const markerOffsets = [
+				[0.015, -0.02], [0.008, 0.025], [-0.012, 0.035],
+				[-0.02, -0.025], [0.022, 0.04], [-0.028, 0.02]
+		];
+		shelters.forEach((shelter, index) => {
+				const offset = markerOffsets[index % markerOffsets.length];
+				const icon = L.divIcon({
+						className: '',
+						html: `<span class="shelter-marker"><span>${index + 1}</span></span>`,
+						iconSize: [31, 31],
+						iconAnchor: [8, 29]
+				});
+				L.marker([40.8222 + offset[0], 140.7474 + offset[1]], {icon})
+						.addTo(map)
+						.bindPopup(shelter.name);
+		});
+});
+</script>
 {% endblock %}
