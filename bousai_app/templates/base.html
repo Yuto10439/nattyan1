@@ -4,31 +4,121 @@
   <meta charset="utf-8">
   <title>{% block title %}防災アプリ{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --brand-blue: #2457a6;
+      --brand-blue-dark: #17448e;
+      --page-bg: #f5f8fc;
+      --text: #26384f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+    }
+
+    .site-header {
+      min-height: 70px;
+      padding: 0 6.5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(110deg, var(--brand-blue-dark), #2f64b9);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(21, 58, 112, 0.18);
+    }
+
+    .site-title {
+      margin: 0;
+      color: #fff;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+    }
+
+    .menu-button {
+      border: 0;
+      padding: 8px;
+      background: transparent;
+      color: #fff;
+      font-size: 1.65rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .site-nav {
+      display: none;
+      padding: 14px 6.5%;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(31, 62, 104, 0.12);
+    }
+
+    .site-nav.is-open {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .site-nav a {
+      color: var(--brand-blue);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    main {
+      width: min(920px, calc(100% - 32px));
+      margin: 34px auto 64px;
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        min-height: 60px;
+        padding: 0 20px;
+      }
+
+      main {
+        width: min(100% - 20px, 920px);
+        margin-top: 20px;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- ヘッダー -->
-  <h1>防災アプリ</h1>
+  <header class="site-header">
+    <h1 class="site-title">防災アプリ</h1>
+    <button class="menu-button" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
+  </header>
 
-  <!-- ナビゲーション -->
-  <nav>
-    <a href="/">ホーム</a> |
-    <a href="/shelter_search">避難所検索</a> |
-    <a href="/shelter_register">避難所登録</a> |
+  <nav class="site-nav" id="site-nav">
+    <a href="/">ホーム</a>
+    <a href="/shelter_search">避難所検索</a>
+    <a href="/shelter_register">避難所登録</a>
     <a href="/board">指示・発信ボード</a>
-    ｜
     {% if session.logged_in %}
-      ログイン中{% if session.username %}（{{ session.username }}）{% endif %}
+      <span>ログイン中{% if session.username %}（{{ session.username }}）{% endif %}</span>
       <a href="/logout">ログアウト</a>
     {% else %}
-      未ログイン
+      <span>未ログイン</span>
       <a href="/login">ログイン</a>
     {% endif %}
   </nav>
-  <hr>
 
   <main>
-    <!-- ここに子テンプレートの content が入る -->
     {% block content %}{% endblock %}
   </main>
+  <script>
+    const menuButton = document.querySelector('.menu-button');
+    const siteNav = document.querySelector('#site-nav');
+    menuButton.addEventListener('click', () => {
+      const isOpen = siteNav.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+      menuButton.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
+    });
+  </script>
 </body>
 </html>
