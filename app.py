@@ -329,11 +329,24 @@ def all_shelters():
 
 
 # 指示ボード：住民向けの指示を一覧で確認する
-@app.route('/board')
+@app.route('/board', methods=['GET', 'POST'])
 @login_required
 def board():
-    resident_instructions = [i for i in instructions if i.get('target') == '住民']
-    return render_template('board.html', instructions=resident_instructions)
+    if request.method == 'POST':
+        shelter_id = request.form.get('shelter_id', type=int)
+        shelter = next((item for item in shelters if item.get('id') == shelter_id), None)
+        name = request.form.get('name', '').strip()
+        if shelter and name:
+            shelter.update({
+                'name': name,
+                'district': request.form.get('district', '').strip(),
+                'address': request.form.get('address', '').strip(),
+                'capacity': request.form.get('capacity', '').strip(),
+                'features': request.form.getlist('features')
+            })
+            save_shelters()
+        return redirect(url_for('board'))
+    return render_template('board.html', shelters=shelters[:5])
 
 # 検索結果ページ：templates/search_results.html を返す
 @app.route('/search_results')

@@ -88,25 +88,24 @@
     }
   </style>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
-    <h1 class="site-title">防災アプリ</h1>
+    <h1 class="site-title">ひなんナビ</h1>
     <button class="menu-button" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="site-nav" id="site-nav">
+      <a href="/">ホーム</a>
+      <a href="/shelter_search">避難所検索</a>
+      <a href="/shelter_register">避難所登録</a>
+      <a href="/board">掲示板</a>
+      {% if session.logged_in %}
+        <span>ログイン中{% if session.username %}（{{ session.username }}）{% endif %}</span>
+        <a href="/logout">ログアウト</a>
+      {% else %}
+        <span>未ログイン</span>
+        <a href="/login">ログイン</a>
+      {% endif %}
+    </nav>
   </header>
-
-  <nav class="site-nav" id="site-nav">
-    <a href="/">ホーム</a>
-    <a href="/shelter_search">避難所検索</a>
-    <a href="/shelter_register">避難所登録</a>
-    <a href="/board">掲示板</a>
-    {% if session.logged_in %}
-      <span>ログイン中{% if session.username %}（{{ session.username }}）{% endif %}</span>
-      <a href="/logout">ログアウト</a>
-    {% else %}
-      <span>未ログイン</span>
-      <a href="/login">ログイン</a>
-    {% endif %}
-  </nav>
 
   <main>
     {% block content %}{% endblock %}
