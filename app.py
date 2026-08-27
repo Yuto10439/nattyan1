@@ -1,5 +1,5 @@
 from flask import Flask, jsonify, request, render_template, session, redirect, url_for
-from urllib.parse import urlparse, urljoin
+from urllib.parse import urlparse, urljoin, quote
 from functools import wraps
 import json
 import os
@@ -110,6 +110,24 @@ def save_shelters():
         return True
     except OSError:
         return False
+
+def geocode_address(address):
+    """住所を地図表示用の緯度・経度へ変換する"""
+    if not address:
+        return None, None
+    try:
+        query = quote(address)
+        request = urllib.request.Request(
+            f'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q={query}',
+            headers={'User-Agent': 'bousai-app/1.0'}
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            results = json.loads(response.read())
+        if results:
+            return float(results[0]['lat']), float(results[0]['lon'])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError):
+        pass
+    return None, None
 # ────────────────────────────────
 
 # ────────────────────────────────
@@ -292,15 +310,23 @@ def logout():
 def shelter_register():
     if request.method == 'POST':
         name = request.form.get('name', '').strip()
-        if not name:
+        address = request.form.get('address', '').strip()
+        if not name or not address:
             return render_template(
                 'shelter_register.html',
                 error=True,
-                message='避難所名を入力してください。'
+                message='避難所名と住所を入力してください。'
             )
 
         next_id = max((shelter.get('id', 0) for shelter in shelters), default=0) + 1
-        shelters.append({'id': next_id, 'name': name})
+        latitude, longitude = geocode_address(address)
+        shelters.append({
+            'id': next_id,
+            'name': name,
+            'address': address,
+            'latitude': latitude,
+            'longitude': longitude
+        })
         if not save_shelters():
             shelters.pop()
             return render_template(
@@ -337,11 +363,16 @@ def board():
         shelter = next((item for item in shelters if item.get('id') == shelter_id), None)
         name = request.form.get('name', '').strip()
         if shelter and name:
+            address = request.form.get('address', '').strip()
+            latitude, longitude = geocode_address(address)
             shelter.update({
                 'name': name,
                 'district': request.form.get('district', '').strip(),
-                'address': request.form.get('address', '').strip(),
+                'address': address,
+                'latitude': latitude,
+                'longitude': longitude,
                 'capacity': request.form.get('capacity', '').strip(),
+                'description': request.form.get('description', '').strip(),
                 'features': request.form.getlist('features')
             })
             save_shelters()

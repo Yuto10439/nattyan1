@@ -1,22 +1,37 @@
 [
   {
     "id": 1,
-    "name": "御所見小学校"
+    "name": "御所見小学校",
+    "address": "青森市中央1丁目22-5",
+    "latitude": 40.8222,
+    "longitude": 140.7474
   },
   {
     "id": 2,
-    "name": "片瀬小学校"
+    "name": "片瀬小学校",
+    "address": "青森市柳川2丁目1-1",
+    "latitude": 40.8298,
+    "longitude": 140.7348
   },
   {
     "id": 5,
-    "name": "鵠洋小学校"
+    "name": "鵠洋小学校",
+    "address": "青森市安方1丁目1-1",
+    "latitude": 40.8296,
+    "longitude": 140.7341
   },
   {
     "id": 6,
-    "name": "こ"
+    "name": "こ",
+    "address": "青森市堤町1丁目4-1",
+    "latitude": 40.8171,
+    "longitude": 140.7541
   },
   {
     "id": 7,
-    "name": "暖かホール"
+    "name": "暖かホール",
+    "address": "青森市花園2丁目17-1",
+    "latitude": 40.8152,
+    "longitude": 140.7722
   }
 ]
